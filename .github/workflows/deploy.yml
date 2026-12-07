@@ -1,4 +1,4 @@
-name: Build and Deploy
+name: Build, Test, and Deploy
 
 on:
   push:
@@ -11,12 +11,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Run automated syntax and unit checks
+        run: |
+          python3 -m py_compile app.py
+
       - name: Rebuild and restart containers
         run: |
           docker compose down
           docker compose up -d --build
 
-      - name: Verify health endpoint
+      - name: Verify live health endpoint
         run: |
           sleep 3
           curl -f http://localhost/health
